@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claim your treasure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ["Cinzel", "Georgia", "serif"],
+              sans: ['"DM Sans"', "system-ui", "sans-serif"],
+            },
+            animation: {
+              float: "float 6s ease-in-out infinite",
+              "float-delayed": "float 7s ease-in-out infinite 1s",
+              shimmer: "shimmer 8s ease-in-out infinite",
+              "fade-up": "fadeUp 0.85s ease-out forwards",
+              twinkle: "twinkle 4s ease-in-out infinite",
+            },
+            keyframes: {
+              float: {
+                "0%, 100%": { transform: "translateY(0) rotate(-2deg)" },
+                "50%": { transform: "translateY(-12px) rotate(2deg)" },
+              },
+              shimmer: {
+                "0%, 100%": { opacity: "0.45" },
+                "50%": { opacity: "0.85" },
+              },
+              fadeUp: {
+                "0%": { opacity: "0", transform: "translateY(24px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              twinkle: {
+                "0%, 100%": { opacity: "0.3", transform: "scale(1)" },
+                "50%": { opacity: "0.9", transform: "scale(1.15)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .bg-scene {
+        background-image: linear-gradient(
+            165deg,
+            rgba(15, 23, 42, 0.92) 0%,
+            rgba(30, 58, 67, 0.88) 40%,
+            rgba(15, 23, 42, 0.95) 100%
+          ),
+          url("https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=1920&q=75");
+        background-size: cover;
+        background-position: center;
+      }
+      .noise {
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      }
+      .gold-ring {
+        box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35), 0 0 40px -8px rgba(212, 175, 55, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .motion-safe\:animate-float,
+        .motion-safe\:animate-float-delayed,
+        .motion-safe\:animate-shimmer,
+        .motion-safe\:animate-fade-up,
+        .motion-safe\:animate-twinkle {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="font-sans text-amber-50 antialiased min-h-screen bg-slate-950">
+    <div class="bg-scene noise min-h-screen flex flex-col items-center justify-center px-4 py-10 sm:py-14 relative overflow-hidden">
+      <!-- Ambient orbs -->
+      <div
+        class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl motion-safe:animate-shimmer"
+        aria-hidden="true"
+      ></div>
+      <div
+        class="pointer-events-none absolute -bottom-32 -right-20 w-96 h-96 rounded-full bg-teal-600/20 blur-3xl motion-safe:animate-shimmer motion-safe:[animation-delay:2s]"
+        aria-hidden="true"
+      ></div>
+
+      <main class="relative z-10 w-full max-w-lg motion-safe:animate-fade-up px-1">
+        <div class="text-center mb-8">
+          <img
+            src="{{ url_for('static', filename='logo.png') }}"
+            width="400"
+            height="400"
+            alt="Urban Treasure Hunt — City Adventure Game"
+            class="pointer-events-none mx-auto w-[min(100%,280px)] sm:w-[min(100%,320px)] h-auto motion-safe:animate-float drop-shadow-[0_12px_40px_rgba(0,0,0,0.45)] select-none"
+            decoding="async"
+          />
+          <h1 class="font-display mt-6 text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-amber-100 drop-shadow-sm">
+            Claim your prize
+          </h1>
+          <div class="mt-4 flex justify-center gap-1.5" aria-hidden="true">
+            <span class="w-2 h-2 rounded-full bg-amber-400/80 motion-safe:animate-twinkle"></span>
+            <span
+              class="w-2 h-2 rounded-full bg-amber-500/60 motion-safe:animate-twinkle motion-safe:[animation-delay:0.3s]"
+            ></span>
+            <span
+              class="w-2 h-2 rounded-full bg-amber-400/80 motion-safe:animate-twinkle motion-safe:[animation-delay:0.6s]"
+            ></span>
+          </div>
+        </div>
+
+        <div
+          class="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-amber-500/25 gold-ring px-6 py-7 sm:px-8 sm:py-8 shadow-2xl shadow-black/40"
+        >
+          {% if skip_location_check %}
+            <div
+              class="mb-6 flex gap-3 rounded-xl border border-amber-400/30 bg-amber-950/50 px-3 py-3 text-left motion-safe:animate-shimmer"
+            >
+              <span class="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-amber-400/80" aria-hidden="true"></span>
+              <p class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+                <strong class="text-amber-200">Dev mode:</strong> GPS is off—enter your details and seal the claim without
+                proving you’re on-site.
+              </p>
+            </div>
+          {% else %}
+            <p class="text-sm text-slate-300/95 mb-6 leading-relaxed text-center">
+              Leave your trail so we can send the loot—then we’ll check you’re standing on the <span class="text-amber-200/90">X</span>.
+            </p>
+          {% endif %}
+
+          <div class="space-y-5 mb-6">
+            <div class="space-y-1.5">
+              <label for="full_name" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/70"
+                >Explorer name</label
+              >
+              <input
+                id="full_name"
+                name="full_name"
+                type="text"
+                autocomplete="name"
+                required
+                maxlength="200"
+                placeholder="Your full legal name"
+                class="w-full rounded-xl border border-slate-600/80 bg-slate-950/60 px-4 py-3 text-amber-50 placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none focus:ring-2 focus:ring-amber-500/25 transition-shadow"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label for="payout_contact" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/70"
+                >Where to send the gold</label
+              >
+              <input
+                id="payout_contact"
+                name="payout_contact"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                required
+                maxlength="120"
+                placeholder="Phone or bank / wallet account"
+                class="w-full rounded-xl border border-slate-600/80 bg-slate-950/60 px-4 py-3 text-amber-50 placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none focus:ring-2 focus:ring-amber-500/25 transition-shadow"
+              />
+              <p class="text-xs text-slate-500">We’ll use this only to route your payout.</p>
+            </div>
+          </div>
+
+          <button
+            id="claimBtn"
+            type="button"
+            class="group relative w-full overflow-hidden rounded-xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 px-4 py-3.5 font-display text-sm font-bold tracking-wide text-slate-900 shadow-lg shadow-amber-900/30 transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 focus:ring-offset-slate-900"
+          >
+            <span
+              class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition group-hover:translate-x-full duration-700"
+              aria-hidden="true"
+            ></span>
+            <span class="relative flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 2L4 7v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V7l-8-5zm0 2.2l6 3.75v5.05c0 3.9-2.6 7.4-6 7.9-3.4-.5-6-4-6-7.9V7.95L12 4.2z"
+                />
+              </svg>
+              Open the chest
+            </span>
+          </button>
+
+          <p id="status" class="mt-5 min-h-[1.25rem] text-center text-sm text-amber-100/80 whitespace-pre-wrap"></p>
+        </div>
+
+        <p class="mt-8 text-center text-[11px] text-slate-500/90 tracking-wide">
+          Map texture © contributors · Unsplash
+        </p>
+      </main>
+    </div>
+
+    <script>
+      const claimBtn = document.getElementById("claimBtn");
+      const statusEl = document.getElementById("status");
+      const fullNameEl = document.getElementById("full_name");
+      const payoutContactEl = document.getElementById("payout_contact");
+      const token = "{{ token }}";
+      const treasureId = "{{ treasure_id }}";
+      const skipLocationCheck = {{ skip_location_check | tojson }};
+
+      function setStatus(message) {
+        statusEl.textContent = message;
+      }
+
+      async function postClaim(body) {
+        const response = await fetch(`/claim/${treasureId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          setStatus(`The vault stayed shut: ${data.error || "Unknown error"}`);
+          return;
+        }
+        setStatus(`Victory! ${data.payout_amount} recorded—we’ll send it using the details you gave.`);
+      }
+
+      claimBtn.addEventListener("click", () => {
+        const full_name = fullNameEl.value.trim();
+        const payout_contact = payoutContactEl.value.trim();
+
+        if (full_name.length < 2) {
+          setStatus("Scribe your full name on the line.");
+          fullNameEl.focus();
+          return;
+        }
+        if (payout_contact.length < 5) {
+          setStatus("Add a phone or account so the treasure can find you.");
+          payoutContactEl.focus();
+          return;
+        }
+
+        const basePayload = { token, full_name, payout_contact };
+
+        if (skipLocationCheck) {
+          setStatus("Sending your claim…");
+          postClaim(basePayload).catch((err) => setStatus(`Request failed: ${err.message}`));
+          return;
+        }
+
+        if (!navigator.geolocation) {
+          setStatus("This browser won’t share location—try another or enable permissions.");
+          return;
+        }
+
+        setStatus("Reading the stars (GPS)…");
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            try {
+              await postClaim({
+                ...basePayload,
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+              });
+            } catch (err) {
+              setStatus(`Request failed: ${err.message}`);
+            }
+          },
+          (error) => {
+            setStatus(`No fix on your position: ${error.message}. Allow location and try again.`);
+          },
+          { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
+        );
+      });
+    </script>
+  </body>
+</html>

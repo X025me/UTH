@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claims — Treasure Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+              display: ["Fraunces", "Georgia", "serif"],
+            },
+            boxShadow: {
+              soft: "0 2px 8px -2px rgb(15 23 42 / 0.06), 0 8px 24px -4px rgb(15 23 42 / 0.08)",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="font-sans antialiased text-slate-800 min-h-screen bg-gradient-to-br from-slate-100 via-teal-50/40 to-amber-50/50"
+  >
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <header class="mb-8 sm:mb-10">
+        <div
+          class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6 pb-6 border-b border-slate-200/80"
+        >
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700/90 mb-2">Treasure QR</p>
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Payout claims</h1>
+            <p class="mt-2 text-slate-600 text-sm max-w-xl leading-relaxed">
+              Names and payout contacts submitted after successful claims. Handle this data carefully.
+            </p>
+          </div>
+          <nav
+            class="flex shrink-0 rounded-full bg-white/90 backdrop-blur-sm p-1 shadow-soft border border-slate-200/80"
+            aria-label="Admin sections"
+          >
+            <a
+              href="{{ url_for('admin_dashboard', admin_key=admin_key) }}"
+              class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+              >Dashboard</a
+            >
+            <span
+              class="px-4 py-2 rounded-full text-sm font-semibold bg-slate-900 text-white shadow-sm"
+              aria-current="page"
+              >Claims</span
+            >
+          </nav>
+        </div>
+      </header>
+
+      <section class="rounded-2xl bg-white shadow-soft border border-slate-200/60 overflow-hidden">
+        <div class="px-5 sm:px-8 py-5 sm:py-6 border-b border-slate-100 bg-gradient-to-r from-amber-50/60 to-transparent flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="font-display text-xl font-semibold text-slate-900">Claim log</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Newest first.</p>
+          </div>
+          <span class="text-xs font-medium text-slate-500">{{ claims|length }} {{ 'claim' if claims|length == 1 else 'claims' }}</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead>
+              <tr class="bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                <th class="px-5 sm:px-6 py-3 pr-4 whitespace-nowrap">Claimed at</th>
+                <th class="py-3 pr-4">Treasure</th>
+                <th class="py-3 pr-4 whitespace-nowrap">Payout</th>
+                <th class="py-3 pr-4 min-w-[8rem]">Full name</th>
+                <th class="py-3 pr-5 sm:pr-6 min-w-[10rem]">Phone / account</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for c in claims %}
+                <tr class="hover:bg-amber-50/30 transition-colors align-top">
+                  <td class="px-5 sm:px-6 py-3.5 pr-4 whitespace-nowrap text-slate-700">{{ c.created_at }}</td>
+                  <td class="py-3.5 pr-4">
+                    <span class="font-mono text-xs text-slate-600 block max-w-[8rem] sm:max-w-[12rem] truncate" title="{{ c.treasure_id }}">{{ c.treasure_id }}</span>
+                  </td>
+                  <td class="py-3.5 pr-4 font-medium tabular-nums text-slate-900">{{ c.treasure.payout_amount if c.treasure else "—" }}</td>
+                  <td class="py-3.5 pr-4 text-slate-800 max-w-[14rem]">{{ c.full_name }}</td>
+                  <td class="py-3.5 pr-5 sm:pr-6 text-slate-700 break-all max-w-[16rem]">{{ c.payout_contact }}</td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="5" class="px-6 py-12 text-center text-slate-500">
+                    <p class="font-medium text-slate-700">No claims yet</p>
+                    <p class="text-sm mt-1">Successful claims will show up here with payout details.</p>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

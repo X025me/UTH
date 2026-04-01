@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: treasure-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: treasure_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: treasure-web
+    environment:
+      # Use production here so geofencing still applies in Docker; local SQLite dev skips GPS via APP_ENV=development.
+      APP_ENV: production
+      USE_DOCKER: "true"
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/treasure_db
+      FLASK_APP: app.py
+      FLASK_ENV: development
+      ADMIN_KEY: dev-admin-key
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+    volumes:
+      - ./:/app
+    command: sh -c "flask db upgrade || true; flask run --host=0.0.0.0 --port=5000"
+
+volumes:
+  postgres_data:

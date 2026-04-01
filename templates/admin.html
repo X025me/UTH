@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Treasure Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+              display: ["Fraunces", "Georgia", "serif"],
+            },
+            boxShadow: {
+              soft: "0 2px 8px -2px rgb(15 23 42 / 0.06), 0 8px 24px -4px rgb(15 23 42 / 0.08)",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="font-sans antialiased text-slate-800 min-h-screen bg-gradient-to-br from-slate-100 via-teal-50/40 to-amber-50/50"
+  >
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <header class="mb-8 sm:mb-10">
+        <div
+          class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6 pb-6 border-b border-slate-200/80"
+        >
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700/90 mb-2">Treasure QR</p>
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Admin</h1>
+            <p class="mt-2 text-slate-600 text-sm max-w-xl leading-relaxed">
+              Create treasure drops, download QR codes, and send players to the claim page.
+            </p>
+          </div>
+          <nav
+            class="flex shrink-0 rounded-full bg-white/90 backdrop-blur-sm p-1 shadow-soft border border-slate-200/80"
+            aria-label="Admin sections"
+          >
+            <span
+              class="px-4 py-2 rounded-full text-sm font-semibold bg-slate-900 text-white shadow-sm"
+              aria-current="page"
+              >Dashboard</span
+            >
+            <a
+              href="{{ url_for('admin_claims', admin_key=admin_key) }}"
+              class="px-4 py-2 rounded-full text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+              >Claims</a
+            >
+          </nav>
+        </div>
+      </header>
+
+      <section class="mb-8 rounded-2xl bg-white shadow-soft border border-slate-200/60 overflow-hidden">
+        <div class="px-5 sm:px-8 py-5 sm:py-6 border-b border-slate-100 bg-gradient-to-r from-teal-50/80 to-transparent">
+          <h2 class="font-display text-xl font-semibold text-slate-900">New treasure</h2>
+          <p class="text-sm text-slate-600 mt-1">Set the reward, when it expires, and where it must be claimed.</p>
+        </div>
+        <form method="post" class="p-5 sm:p-8 space-y-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
+            <div class="space-y-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Reward &amp; schedule</h3>
+              <div>
+                <label for="payout_amount" class="block text-sm font-medium text-slate-700 mb-1.5">Payout amount</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">$</span>
+                  <input
+                    id="payout_amount"
+                    name="payout_amount"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    placeholder="0.00"
+                    class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/25 focus:border-teal-500 transition-shadow"
+                  />
+                </div>
+              </div>
+              <div>
+                <span class="block text-sm font-medium text-slate-700 mb-1.5">Stops accepting claims</span>
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <div class="flex-1 min-w-0">
+                    <label for="expiration_date_input" class="sr-only">Date</label>
+                    <input
+                      id="expiration_date_input"
+                      name="expiration_date"
+                      type="date"
+                      required
+                      class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/25 focus:border-teal-500"
+                    />
+                  </div>
+                  <div class="sm:w-36 shrink-0">
+                    <label for="expiration_time" class="sr-only">Time</label>
+                    <input
+                      id="expiration_time"
+                      name="expiration_time"
+                      type="time"
+                      value="23:59"
+                      step="60"
+                      required
+                      class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/25 focus:border-teal-500"
+                    />
+                  </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-2">Use your browser’s date and time pickers — no typing required.</p>
+              </div>
+            </div>
+
+            <div class="space-y-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Location &amp; rules</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="latitude" class="block text-sm font-medium text-slate-700 mb-1.5">Latitude</label>
+                  <input
+                    id="latitude"
+                    name="latitude"
+                    type="number"
+                    step="any"
+                    required
+                    placeholder="e.g. 40.7128"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/25 focus:border-teal-500"
+                  />
+                </div>
+                <div>
+                  <label for="longitude" class="block text-sm font-medium text-slate-700 mb-1.5">Longitude</label>
+                  <input
+                    id="longitude"
+                    name="longitude"
+                    type="number"
+                    step="any"
+                    required
+                    placeholder="e.g. -74.0060"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/25 focus:border-teal-500"
+                  />
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <span class="text-sm font-medium text-slate-700">Map</span>
+                  <button
+                    type="button"
+                    id="use-my-location-btn"
+                    class="inline-flex justify-center items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                  >
+                    <svg class="w-4 h-4 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                    </svg>
+                    Use my current location
+                  </button>
+                </div>
+                <div
+                  id="treasure-map"
+                  class="h-56 sm:h-64 w-full rounded-xl border border-slate-200 overflow-hidden z-0 bg-slate-100"
+                  role="application"
+                  aria-label="Map to choose treasure coordinates"
+                ></div>
+                <p class="text-xs text-slate-500">
+                  Drag the pin or click the map. Fields above update automatically. Tiles ©
+                  <a href="https://www.openstreetmap.org/copyright" class="text-teal-700 hover:underline" target="_blank" rel="noopener">OpenStreetMap</a>
+                  contributors.
+                </p>
+              </div>
+
+              <div>
+                <label for="scan_type" class="block text-sm font-medium text-slate-700 mb-1.5">Scan type</label>
+                <select
+                  id="scan_type"
+                  name="scan_type"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/25 focus:border-teal-500"
+                >
+                  <option value="ONE_TIME">One-time (single winner)</option>
+                  <option value="MULTIPLE">Multiple (each scan counts)</option>
+                </select>
+                <p class="text-xs text-slate-500 mt-2">
+                  One-time uses an atomic claim so only the first valid scan wins.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2 border-t border-slate-100">
+            <p class="text-xs text-slate-500 max-w-md">
+              After saving, you’ll get a claim link and a QR file for this treasure.
+            </p>
+            <button
+              type="submit"
+              class="inline-flex justify-center items-center gap-2 rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-teal-600/20 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 transition-colors"
+            >
+              Generate QR code
+            </button>
+          </div>
+        </form>
+        <script>
+          (function () {
+            var el = document.getElementById("expiration_date_input");
+            if (el) el.min = new Date().toISOString().slice(0, 10);
+          })();
+        </script>
+      </section>
+
+      <section class="rounded-2xl bg-white shadow-soft border border-slate-200/60 overflow-hidden">
+        <div class="px-5 sm:px-8 py-5 sm:py-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="font-display text-xl font-semibold text-slate-900">Your treasures</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Open the claim page or download the QR image.</p>
+          </div>
+          <span class="text-xs font-medium text-slate-500">{{ treasures|length }} total</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead>
+              <tr class="bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                <th class="px-5 sm:px-6 py-3 pr-4">Treasure</th>
+                <th class="py-3 pr-4 whitespace-nowrap">Payout</th>
+                <th class="py-3 pr-4 whitespace-nowrap hidden md:table-cell">Expires</th>
+                <th class="py-3 pr-4">Type</th>
+                <th class="py-3 pr-4">Scans</th>
+                <th class="py-3 pr-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for t in treasures %}
+                <tr class="hover:bg-teal-50/40 transition-colors">
+                  <td class="px-5 sm:px-6 py-3.5 pr-4">
+                    <span class="font-mono text-xs text-slate-600 block max-w-[10rem] sm:max-w-xs truncate" title="{{ t.id }}">{{ t.id }}</span>
+                  </td>
+                  <td class="py-3.5 pr-4 font-medium text-slate-900 tabular-nums">{{ t.payout_amount }}</td>
+                  <td class="py-3.5 pr-4 text-slate-600 whitespace-nowrap hidden md:table-cell">{{ t.expiration_date }}</td>
+                  <td class="py-3.5 pr-4">
+                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-700">{{ t.scan_type.value }}</span>
+                  </td>
+                  <td class="py-3.5 pr-4 tabular-nums text-slate-700">{{ t.total_scans }}</td>
+                  <td class="py-3.5 pr-5 sm:pr-6">
+                    <div class="flex flex-wrap gap-x-3 gap-y-1">
+                      <a
+                        class="text-teal-700 font-medium hover:text-teal-900 hover:underline"
+                        href="{{ url_for('claim_page', treasure_id=t.id, token=t.secret_token) }}"
+                        target="_blank"
+                        rel="noopener"
+                        >Claim page</a
+                      >
+                      <span class="text-slate-300 hidden sm:inline">·</span>
+                      <a
+                        class="text-slate-600 font-medium hover:text-slate-900 hover:underline"
+                        href="{{ url_for('download_qr', treasure_id=t.id, admin_key=admin_key) }}"
+                        >QR image</a
+                      >
+                    </div>
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="6" class="px-6 py-12 text-center text-slate-500">
+                    <p class="font-medium text-slate-700">No treasures yet</p>
+                    <p class="text-sm mt-1">Create one above to get your first QR code.</p>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+      (function () {
+        var latInput = document.getElementById("latitude");
+        var lngInput = document.getElementById("longitude");
+        var mapEl = document.getElementById("treasure-map");
+        var locBtn = document.getElementById("use-my-location-btn");
+        if (!mapEl || !latInput || !lngInput || typeof L === "undefined") return;
+
+        var DEFAULT = [20, 0];
+        var DEFAULT_ZOOM = 2;
+
+        function parseInputs() {
+          var lat = parseFloat(latInput.value);
+          var lng = parseFloat(lngInput.value);
+          if (
+            Number.isFinite(lat) &&
+            Number.isFinite(lng) &&
+            Math.abs(lat) <= 90 &&
+            Math.abs(lng) <= 180
+          ) {
+            return [lat, lng];
+          }
+          return null;
+        }
+
+        var start = parseInputs() || DEFAULT;
+        var zoom = start[0] === DEFAULT[0] && start[1] === DEFAULT[1] ? DEFAULT_ZOOM : 13;
+
+        var map = L.map(mapEl, { scrollWheelZoom: true }).setView(start, zoom);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(map);
+
+        var marker = L.marker(start, { draggable: true }).addTo(map);
+
+        function syncInputs(lat, lng) {
+          latInput.value = Number(lat).toFixed(6);
+          lngInput.value = Number(lng).toFixed(6);
+        }
+
+        marker.on("dragend", function (e) {
+          var ll = e.target.getLatLng();
+          syncInputs(ll.lat, ll.lng);
+        });
+
+        map.on("click", function (e) {
+          marker.setLatLng(e.latlng);
+          syncInputs(e.latlng.lat, e.latlng.lng);
+        });
+
+        function goTo(lat, lng, z) {
+          var zUse = z != null ? z : Math.max(map.getZoom(), 13);
+          marker.setLatLng([lat, lng]);
+          map.setView([lat, lng], zUse);
+          syncInputs(lat, lng);
+        }
+
+        if (!latInput.value.trim() && !lngInput.value.trim()) {
+          syncInputs(start[0], start[1]);
+        }
+
+        function onLatLngInput() {
+          var c = parseInputs();
+          if (!c) return;
+          marker.setLatLng(c);
+          map.setView(c, Math.max(map.getZoom(), 4));
+        }
+
+        latInput.addEventListener("change", onLatLngInput);
+        lngInput.addEventListener("change", onLatLngInput);
+
+        if (locBtn) {
+          locBtn.addEventListener("click", function () {
+            if (!navigator.geolocation) {
+              window.alert("Geolocation is not supported in this browser.");
+              return;
+            }
+            locBtn.disabled = true;
+            navigator.geolocation.getCurrentPosition(
+              function (pos) {
+                goTo(pos.coords.latitude, pos.coords.longitude, 15);
+                locBtn.disabled = false;
+              },
+              function () {
+                window.alert(
+                  "Could not get your location. Allow location access or enter coordinates above."
+                );
+                locBtn.disabled = false;
+              },
+              { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+            );
+          });
+        }
+
+        setTimeout(function () {
+          map.invalidateSize();
+        }, 200);
+      })();
+    </script>
+  </body>
+</html>
